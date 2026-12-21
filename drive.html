@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b22">
+  <title>MC ISTI: RÁDIÓ &amp; IDEGBETEG SOFŐR – MC ISTI ARCADE</title>
+  <link rel="stylesheet" href="./drive.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="./index.html">← Játékválasztó</a>
+    <h1>MC ISTI: RÁDIÓ &amp; IDEGBETEG SOFŐR</h1>
+    <div class="tools">
+      <button type="button" id="btn-camera" aria-pressed="false" aria-label="Kamera váltása">📷 Kamera</button>
+      <button type="button" id="media-open" aria-haspopup="dialog">🎛 Média</button>
+      <button type="button" id="btn-pause" aria-label="Szünet">⏸ Szünet</button>
+      <button type="button" id="btn-sound" aria-pressed="true">🔊 Hang: be</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="game-col" aria-label="Játék">
+      <div class="hud" aria-live="off">
+        <span>Pont: <b id="score">0</b></span>
+        <span>Táv: <b id="dist">0</b> m</span>
+        <span>Tempó: <b id="kmh">0</b> km/h</span>
+        <span>Láncok: <b id="coins">0</b></span>
+        <span>Szint: <b id="level">1</b></span>
+        <span>Rekord: <b id="best">0</b></span>
+        <span class="hearts" id="hearts" aria-label="Életek">❤❤❤</span>
+      </div>
+      <div class="turbo" title="Turbó energia"><div id="turbo-fill"></div></div>
+
+      <div class="wrap" id="wrap">
+        <canvas id="stage" width="360" height="640" aria-label="Autós játéktér"></canvas>
+        <div class="facecam" id="facecam-wrap" hidden>
+          <canvas id="facecam" width="144" height="144" aria-label="Sofőr élő kamerája"></canvas>
+          <span class="cam-label">● ÉLŐ</span>
+        </div>
+        <div id="caption" class="caption" role="status" aria-live="polite" hidden></div>
+        <div id="overlay" class="overlay" role="dialog" aria-live="polite">
+          <canvas id="char-menu" width="200" height="300" aria-label="MC Isti, a sofőr"></canvas>
+          <h2 id="ov-title"></h2>
+          <p id="ov-text"></p>
+          <div class="ov-actions">
+            <button type="button" id="btn-main" class="primary"></button>
+            <button type="button" id="btn-alt" hidden></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pad" aria-label="Érintős vezérlés">
+        <button type="button" id="btn-left" aria-label="Balra">◀</button>
+        <button type="button" id="btn-brake" aria-label="Fékezés, komoly mód">Fék</button>
+        <button type="button" id="btn-turbo" aria-label="Turbó">Turbó</button>
+        <button type="button" id="btn-horn" aria-label="Duda">Duda</button>
+        <button type="button" id="btn-right" aria-label="Jobbra">▶</button>
+      </div>
+    </section>
+
+    <aside class="dash" aria-label="Műszerfal">
+      <section class="radio" id="radio" aria-label="Autórádió">
+        <div class="radio-screen">
+          <div class="radio-top">
+            <span id="radio-mode-label" class="radio-mode">MC ISTI MIX</span>
+            <span id="radio-status" class="radio-status">KI</span>
+          </div>
+          <div id="radio-track" class="ticker"><span id="radio-track-text">Rádió kikapcsolva</span></div>
+          <div id="radio-vu" class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="radio-btns">
+          <button type="button" id="radio-prev" aria-label="Előző szám ([)">⏮</button>
+          <button type="button" id="radio-power" aria-pressed="false" aria-label="Rádió be/ki (E)">⏻</button>
+          <button type="button" id="radio-next" aria-label="Következő szám (])">⏭</button>
+        </div>
+        <div class="radio-row">
+          <button type="button" id="radio-mode">Mód: MC ISTI MIX</button>
+          <button type="button" id="radio-shuffle" aria-pressed="false">🔀 Keverés</button>
+          <button type="button" id="radio-eq" aria-pressed="false">FM EQ</button>
+        </div>
+        <label class="vol">Hangerő
+          <input type="range" id="radio-vol" min="0" max="100" value="70" aria-label="Rádió hangerő">
+        </label>
+      </section>
+      <p class="hint">
+        Vezérlés: ← → (A D) sávváltás, Szóköz turbó, Q / Shift fék (komoly mód), H duda,
+        E rádió be/ki, [ ] előző/következő szám, P szünet, R újraindítás (csak játék végén).
+        Telefonon: koppintás a bal/jobb oldalra, húzás, vagy a gombok.
+      </p>
+    </aside>
+  </main>
+
+  <div id="media-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="media-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="media-title">Médiakezelő</h2>
+        <button type="button" id="media-close">✕ Bezár</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Médiakezelő fülek">
+        <button type="button" role="tab" id="tab-music" aria-selected="true" aria-controls="panel-music">Zenék</button>
+        <button type="button" role="tab" id="tab-clips" aria-selected="false" aria-controls="panel-clips" tabindex="-1">Hangklipek</button>
+        <button type="button" role="tab" id="tab-avatar" aria-selected="false" aria-controls="panel-avatar" tabindex="-1">Karakterkép</button>
+      </div>
+      <p id="media-status" class="media-status" role="status" aria-live="polite"></p>
+
+      <section id="panel-music" role="tabpanel" aria-labelledby="tab-music">
+        <div id="music-drop" class="drop" tabindex="0" role="button" aria-label="Zenék feltöltése">
+          Húzd ide a zenéket (max 25 MB / fájl), vagy kattints a tallózáshoz
+        </div>
+        <input type="file" id="music-input" accept="audio/*" multiple hidden>
+        <ul id="music-list" class="media-list"></ul>
+        <p class="muted">A fájlok csak ebben a böngészőben (IndexedDB) tárolódnak, a GitHub-repóba nem kerülnek fel.</p>
+      </section>
+
+      <section id="panel-clips" role="tabpanel" aria-labelledby="tab-clips" hidden>
+        <p class="muted">Mind a 12 eseményhez adhatsz saját rövid klipet (max 15 MB). Ha nincs klip, a magyar TTS, végső esetben szinti effekt szól.</p>
+        <div id="clips-list"></div>
+      </section>
+
+      <section id="panel-avatar" role="tabpanel" aria-labelledby="tab-avatar" hidden>
+        <canvas id="avatar-preview" width="200" height="300" aria-label="Karakter előnézet"></canvas>
+        <div class="avatar-actions">
+          <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp" hidden>
+          <button type="button" id="avatar-pick">Kép feltöltése (PNG / JPG / WebP)</button>
+          <button type="button" id="avatar-reset">Visszaállítás</button>
+          <p id="avatar-info" class="muted"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./drive-main.js"></script>
+</body>
+</html>

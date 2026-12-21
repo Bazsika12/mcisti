@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14002b">
+  <title>Isti Klikker – MC ISTI ARCADE</title>
+  <link rel="stylesheet" href="./clicker.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="./index.html">← Játékválasztó</a>
+    <h1>Isti Klikker</h1>
+    <div class="tools">
+      <button type="button" id="btn-sound" aria-pressed="false">🔊 Hang: be</button>
+      <button type="button" id="btn-music" aria-pressed="false">🎵 Zene: ki</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Játéktér">
+      <div class="hud" aria-live="off">
+        <div class="big"><span id="fans">0</span> <small>rajongó</small></div>
+        <div class="rates">
+          <span>Másodpercenként: <b id="cps">0</b></span>
+          <span>Kattintásonként: <b id="cpc">1</b></span>
+        </div>
+      </div>
+      <canvas id="stage" width="400" height="400" tabindex="0" aria-label="MC Isti. Kattints rá vagy nyomj szóközt a rajongókért."></canvas>
+      <p class="hint">Kattints (vagy koppints) MC Istire! Az arany lemezre kattintva bónuszt kapsz. Billentyűzettel: Szóköz vagy Enter.</p>
+      <p class="stats">Kattintások: <b id="clicks">0</b> · Trófeák: <b id="ach">0</b></p>
+    </section>
+
+    <aside class="shop" aria-label="Bolt">
+      <h2>Fejlesztések</h2>
+      <div id="ups" class="list"></div>
+      <h2>Épületek</h2>
+      <div id="gens" class="list"></div>
+      <button type="button" id="btn-reset" class="danger">Új játék (mentés törlése)</button>
+    </aside>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./clicker-main.js"></script>
+</body>
+</html>
